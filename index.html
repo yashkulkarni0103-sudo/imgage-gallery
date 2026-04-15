@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORION | Premium Visual Gallery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #FF6B35;
+            --primary-dark: #E55A2B;
+            --bg-dark: #0A0A0A;
+            --bg-card: #111111;
+            --border: #2A2A2A;
+            --text: #FFFFFF;
+            --text-dim: #A0A0A0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+        }
+
+        /* HEADER */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 40px;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 107, 53, 0.2);
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FF6B35, #FF8C5A);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+
+        .nav {
+            display: flex;
+            gap: 48px;
+        }
+
+        .nav a {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .nav a:hover, .nav a.active {
+            color: var(--primary);
+        }
+
+        /* HERO */
+        .hero {
+            min-height: 85vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 120px 20px 60px;
+            background: linear-gradient(135deg, #0A0A0A 0%, #1A1A1A 100%);
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: rgba(255, 107, 53, 0.1);
+            border: 1px solid rgba(255, 107, 53, 0.3);
+            border-radius: 100px;
+            font-size: 12px;
+            margin-bottom: 30px;
+        }
+
+        .hero h1 {
+            font-size: 80px;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 span {
+            color: var(--primary);
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: var(--text-dim);
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+        }
+
+        .stat-number {
+            font-size: 42px;
+            font-weight: 800;
+            color: var(--primary);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* FILTER SECTION */
+        .filter-section {
+            padding: 30px 40px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 70px;
+            z-index: 99;
+        }
+
+        .filter-title {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .filter-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            padding: 10px 24px;
+            border-radius: 100px;
+            color: var(--text-dim);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        /* GALLERY */
+        .gallery-section {
+            padding: 60px 40px;
+        }
+
+        .gallery-grid {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 30px;
+        }
+
+        .gallery-item {
+            position: relative;
+            background: var(--bg-card);
+            border-radius: 20px;
+            overflow: hidden;
+            aspect-ratio: 4/5;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-10px);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.05);
+        }
+
+        .item-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 30px;
+            background: linear-gradient(to top, rgba(0,0,0,0.95), transparent);
+            transform: translateY(100%);
+            transition: transform 0.3s;
+        }
+
+        .gallery-item:hover .item-overlay {
+            transform: translateY(0);
+        }
+
+        .item-category {
+            display: inline-block;
+            background: var(--primary);
+            padding: 4px 12px;
+            border-radius: 100px;
+            font-size: 11px;
+            margin-bottom: 10px;
+        }
+
+        .item-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .item-artist {
+            font-size: 14px;
+            color: var(--text-dim);
+        }
+
+        /* LOAD MORE */
+        .load-more {
+            text-align: center;
+            margin-top: 60px;
+        }
+
+        .load-btn {
+            background: transparent;
+            border: 2px solid var(--primary);
+            padding: 14px 48px;
+            border-radius: 100px;
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .load-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* LIGHTBOX */
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.98);
+            backdrop-filter: blur(20px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox-container {
+            max-width: 1000px;
+            width: 90%;
+            position: relative;
+        }
+
+        .lightbox-image {
+            width: 100%;
+            border-radius: 20px;
+        }
+
+        .lightbox-info {
+            position: absolute;
+            bottom: -80px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .lightbox-info h3 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .lightbox-info p {
+            color: var(--text-dim);
+        }
+
+        .lightbox-category {
+            background: var(--primary);
+            padding: 8px 20px;
+            border-radius: 100px;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .lightbox-close:hover {
+            background: var(--primary);
+        }
+
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        .lightbox-nav:hover {
+            background: var(--primary);
+        }
+
+        .lightbox-prev { left: 30px; }
+        .lightbox-next { right: 30px; }
+
+        .lightbox-thumbs {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
+            padding: 12px 20px;
+            background: rgba(0,0,0,0.6);
+            border-radius: 100px;
+        }
+
+        .thumb {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            opacity: 0.5;
+            border: 2px solid transparent;
+        }
+
+        .thumb.active {
+            opacity: 1;
+            border-color: var(--primary);
+        }
+
+        .thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .footer {
+            padding: 40px;
+            text-align: center;
+            border-top: 1px solid var(--border);
+            color: #666;
+        }
+
+        @media (max-width: 992px) {
+            .hero h1 { font-size: 60px; }
+            .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+        }
+
+        @media (max-width: 768px) {
+            .header { padding: 15px 20px; }
+            .nav { gap: 20px; }
+            .hero { padding: 100px 20px 40px; }
+            .hero h1 { font-size: 40px; }
+            .hero-stats { gap: 30px; }
+            .stat-number { font-size: 32px; }
+            .filter-section { padding: 20px; }
+            .gallery-section { padding: 40px 20px; }
+            .gallery-grid { gap: 20px; }
+            .lightbox-info { flex-direction: column; text-align: center; gap: 15px; bottom: -100px; }
+            .lightbox-thumbs { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-container">
+            <div class="logo" id="homeLogo">/ORION</div>
+            <div class="nav">
+                <a class="nav-link active" data-nav="gallery">GALLERY</a>
+                <a class="nav-link" data-nav="curated">CURATED</a>
+                <a class="nav-link" data-nav="artists">ARTISTS</a>
+                <a class="nav-link" data-nav="journal">JOURNAL</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div>
+            <div class="hero-badge">✦ LIMITED EDITION 2026 ✦</div>
+            <h1>visual <span>resonance</span></h1>
+            <p>Where pixels meet poetry — a curated sanctuary for the discerning eye</p>
+            <div class="hero-stats">
+                <div class="stat">
+                    <span class="stat-number" id="totalWorks">0</span>
+                    <span class="stat-label">ARTWORKS</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number" id="totalArtists">0</span>
+                    <span class="stat-label">ARTISTS</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number" id="totalCats">0</span>
+                    <span class="stat-label">CATEGORIES</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="filter-section">
+        <div class="filter-container">
+            <div class="filter-title">FILTER COLLECTION</div>
+            <div class="filter-buttons" id="filterContainer">
+                <button class="filter-btn active" data-filter="all">ALL WORKS</button>
+                <button class="filter-btn" data-filter="abstract">ABSTRACT</button>
+                <button class="filter-btn" data-filter="urban">URBAN</button>
+                <button class="filter-btn" data-filter="nature">NATURE</button>
+                <button class="filter-btn" data-filter="minimal">MINIMAL</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="gallery-section">
+        <div class="gallery-grid" id="galleryGrid"></div>
+        <div class="load-more" id="loadMoreContainer">
+            <button class="load-btn" id="loadMoreBtn">LOAD MORE</button>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p>© 2026 ORION GALLERY — CRAFTED WITH ❤️</p>
+    </footer>
+
+    <div class="lightbox" id="lightbox">
+        <button class="lightbox-close" id="closeLightbox">✕</button>
+        <button class="lightbox-nav lightbox-prev" id="prevLightbox">‹</button>
+        <div class="lightbox-container">
+            <img class="lightbox-image" id="lightboxImage" alt="">
+            <div class="lightbox-info" id="lightboxInfo"></div>
+        </div>
+        <button class="lightbox-nav lightbox-next" id="nextLightbox">›</button>
+        <div class="lightbox-thumbs" id="lightboxThumbs"></div>
+    </div>
+
+    <script>
+        // ========== MASTER IMAGE DATABASE ==========
+        const allImages = [
+            { src: 'https://picsum.photos/id/1015/1200/1500', thumb: 'https://picsum.photos/id/1015/400/500', category: 'nature', title: 'Mystic Valley', artist: 'Elena Voss' },
+            { src: 'https://picsum.photos/id/1043/1200/1500', thumb: 'https://picsum.photos/id/1043/400/500', category: 'urban', title: 'Neon Dreams', artist: 'Marcus Chen' },
+            { src: 'https://picsum.photos/id/106/1200/1500', thumb: 'https://picsum.photos/id/106/400/500', category: 'nature', title: 'Autumn Whisper', artist: 'Isabella Cruz' },
+            { src: 'https://picsum.photos/id/20/1200/1500', thumb: 'https://picsum.photos/id/20/400/500', category: 'minimal', title: 'Silent Geometry', artist: 'John Anderson' },
+            { src: 'https://picsum.photos/id/26/1200/1500', thumb: 'https://picsum.photos/id/26/400/500', category: 'abstract', title: 'Chromatic Flow', artist: 'Anna Klein' },
+            { src: 'https://picsum.photos/id/28/1200/1500', thumb: 'https://picsum.photos/id/28/400/500', category: 'minimal', title: 'Cold Morning', artist: 'David Kim' },
+            { src: 'https://picsum.photos/id/34/1200/1500', thumb: 'https://picsum.photos/id/34/400/500', category: 'abstract', title: 'Rust & Texture', artist: 'Robert Brown' },
+            { src: 'https://picsum.photos/id/42/1200/1500', thumb: 'https://picsum.photos/id/42/400/500', category: 'urban', title: 'Midnight Express', artist: 'Rachel Kim' },
+            { src: 'https://picsum.photos/id/55/1200/1500', thumb: 'https://picsum.photos/id/55/400/500', category: 'nature', title: 'Golden Horizon', artist: 'Sophia Loren' },
+            { src: 'https://picsum.photos/id/66/1200/1500', thumb: 'https://picsum.photos/id/66/400/500', category: 'abstract', title: 'Liquid Motion', artist: 'Oliver Black' },
+            { src: 'https://picsum.photos/id/77/1200/1500', thumb: 'https://picsum.photos/id/77/400/500', category: 'minimal', title: 'Alabaster Dreams', artist: 'Emma Watson' },
+            { src: 'https://picsum.photos/id/86/1200/1500', thumb: 'https://picsum.photos/id/86/400/500', category: 'urban', title: 'Metropolis Nights', artist: 'Michael Scott' },
+            { src: 'https://picsum.photos/id/91/1200/1500', thumb: 'https://picsum.photos/id/91/400/500', category: 'nature', title: 'Cascade Falls', artist: 'Maria Garcia' },
+            { src: 'https://picsum.photos/id/96/1200/1500', thumb: 'https://picsum.photos/id/96/400/500', category: 'abstract', title: 'Ocean Pulse', artist: 'Lucas Martin' }
+        ];
+
+        // ========== NAVIGATION DATA (DIFFERENT SECTIONS) ==========
+        const curatedImages = allImages.filter(img => img.category === 'abstract' || img.category === 'minimal');
+        const artistsList = [...new Set(allImages.map(img => img.artist))];
+        const journalImages = allImages.slice(0, 8);
+
+        // ========== GLOBAL STATE ==========
+        let currentNav = 'gallery';
+        let currentFilter = 'all';
+        let currentPage = 1;
+        const itemsPerPage = 6;
+        let currentDisplayImages = [...allImages];
+        let currentLightboxIndex = 0;
+
+        // ========== DOM ELEMENTS ==========
+        const galleryGrid = document.getElementById('galleryGrid');
+        const filterContainer = document.getElementById('filterContainer');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const loadMoreContainer = document.getElementById('loadMoreContainer');
+        const loadMoreBtn = document.getElementById('loadMoreBtn');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const homeLogo = document.getElementById('homeLogo');
+        
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImage = document.getElementById('lightboxImage');
+        const lightboxInfo = document.getElementById('lightboxInfo');
+        const closeLightbox = document.getElementById('closeLightbox');
+        const prevLightbox = document.getElementById('prevLightbox');
+        const nextLightbox = document.getElementById('nextLightbox');
+        const lightboxThumbs = document.getElementById('lightboxThumbs');
+
+        // ========== GET CURRENT IMAGES BASED ON NAVIGATION ==========
+        function getCurrentImages() {
+            switch(currentNav) {
+                case 'gallery':
+                    return currentFilter === 'all' ? [...allImages] : allImages.filter(img => img.category === currentFilter);
+                case 'curated':
+                    return [...curatedImages];
+                case 'artists':
+                    return [];
+                case 'journal':
+                    return [...journalImages];
+                default:
+                    return [...allImages];
+            }
+        }
+
+        // ========== UPDATE STATS ==========
+        function updateStats() {
+            document.getElementById('totalWorks').textContent = allImages.length;
+            const uniqueArtists = [...new Set(allImages.map(img => img.artist))].length;
+            document.getElementById('totalArtists').textContent = uniqueArtists;
+            const uniqueCats = [...new Set(allImages.map(img => img.category))].length;
+            document.getElementById('totalCats').textContent = uniqueCats;
+        }
+
+        // ========== RENDER GALLERY ==========
+        function renderGallery() {
+            const images = getCurrentImages();
+            currentDisplayImages = images;
+            
+            if (currentNav === 'artists') {
+                renderArtistsPage();
+                return;
+            }
+            
+            const endIndex = currentPage * itemsPerPage;
+            const itemsToShow = images.slice(0, endIndex);
+            
+            if (itemsToShow.length === 0) {
+                galleryGrid.innerHTML = '<p style="text-align:center; grid-column:1/-1; color:#666;">No artworks found</p>';
+                loadMoreContainer.style.display = 'none';
+                return;
+            }
+            
+            let html = '';
+            for (let i = 0; i < itemsToShow.length; i++) {
+                const item = itemsToShow[i];
+                html += `
+                    <div class="gallery-item" data-index="${i}">
+                        <img src="${item.thumb}" alt="${item.title}" loading="lazy">
+                        <div class="item-overlay">
+                            <span class="item-category">${item.category}</span>
+                            <h3 class="item-title">${item.title}</h3>
+                            <p class="item-artist">${item.artist}</p>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            galleryGrid.innerHTML = html;
+            
+            if (endIndex >= images.length) {
+                loadMoreContainer.style.display = 'none';
+            } else {
+                loadMoreContainer.style.display = 'block';
+            }
+            
+            attachGalleryEvents();
+        }
+        
+        function renderArtistsPage() {
+            let html = '<div style="grid-column:1/-1; display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:30px;">';
+            for (let i = 0; i < artistsList.length; i++) {
+                const artist = artistsList[i];
+                const artistWorks = allImages.filter(img => img.artist === artist);
+                html += `
+                    <div style="background:#111; border-radius:20px; padding:30px; text-align:center; border:1px solid #2a2a2a;">
+                        <div style="width:100px; height:100px; background:#FF6B35; border-radius:50%; margin:0 auto 20px; display:flex; align-items:center; justify-content:center; font-size:40px;">🎨</div>
+                        <h3 style="margin-bottom:10px;">${artist}</h3>
+                        <p style="color:#888;">${artistWorks.length} artworks</p>
+                    </div>
+                `;
+            }
+            html += '</div>';
+            galleryGrid.innerHTML = html;
+            loadMoreContainer.style.display = 'none';
+        }
+
+        function attachGalleryEvents() {
+            const items = document.querySelectorAll('.gallery-item');
+            for (let i = 0; i < items.length; i++) {
+                items[i].addEventListener('click', (function(idx) {
+                    return function() { openLightbox(idx); };
+                })(i));
+            }
+        }
+
+        // ========== LIGHTBOX FUNCTIONS ==========
+        function openLightbox(index) {
+            currentLightboxIndex = index;
+            updateLightbox();
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function updateLightbox() {
+            const item = currentDisplayImages[currentLightboxIndex];
+            if (!item) return;
+            lightboxImage.src = item.src;
+            lightboxInfo.innerHTML = `
+                <div>
+                    <h3>${item.title}</h3>
+                    <p>${item.artist}</p>
+                </div>
+                <div class="lightbox-category">${item.category}</div>
+            `;
+            updateThumbnails();
+        }
+        
+        function updateThumbnails() {
+            if (!currentDisplayImages.length) return;
+            let html = '';
+            for (let i = 0; i < Math.min(currentDisplayImages.length, 10); i++) {
+                const item = currentDisplayImages[i];
+                html += `
+                    <div class="thumb ${i === currentLightboxIndex ? 'active' : ''}" data-index="${i}">
+                        <img src="${item.thumb}" alt="${item.title}">
+                    </div>
+                `;
+            }
+            lightboxThumbs.innerHTML = html;
+            
+            const thumbs = document.querySelectorAll('.thumb');
+            for (let i = 0; i < thumbs.length; i++) {
+                thumbs[i].addEventListener('click', (function(idx) {
+                    return function() {
+                        currentLightboxIndex = idx;
+                        updateLightbox();
+                        document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+                        thumbs[idx].classList.add('active');
+                    };
+                })(i));
+            }
+        }
+        
+        function closeLightboxFunc() {
+            lightbox.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        
+        function prevImage() {
+            if (!currentDisplayImages.length) return;
+            currentLightboxIndex--;
+            if (currentLightboxIndex < 0) {
+                currentLightboxIndex = currentDisplayImages.length - 1;
+            }
+            updateLightbox();
+        }
+        
+        function nextImage() {
+            if (!currentDisplayImages.length) return;
+            currentLightboxIndex++;
+            if (currentLightboxIndex >= currentDisplayImages.length) {
+                currentLightboxIndex = 0;
+            }
+            updateLightbox();
+        }
+
+        // ========== NAVIGATION HANDLING ==========
+        function setActiveNav(navName) {
+            navLinks.forEach(link => {
+                if (link.getAttribute('data-nav') === navName) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+        }
+        
+        function switchNavigation(navName) {
+            currentNav = navName;
+            currentFilter = 'all';
+            currentPage = 1;
+            setActiveNav(navName);
+            
+            // Update filter visibility
+            if (navName === 'gallery') {
+                filterContainer.style.display = 'block';
+                // Reset filter buttons
+                filterBtns.forEach(btn => {
+                    if (btn.getAttribute('data-filter') === 'all') {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+            } else {
+                filterContainer.style.display = 'none';
+            }
+            
+            renderGallery();
+        }
+        
+        // ========== FILTER HANDLING ==========
+        for (let i = 0; i < filterBtns.length; i++) {
+            filterBtns[i].addEventListener('click', function() {
+                for (let j = 0; j < filterBtns.length; j++) {
+                    filterBtns[j].classList.remove('active');
+                }
+                this.classList.add('active');
+                currentFilter = this.getAttribute('data-filter');
+                currentPage = 1;
+                renderGallery();
+            });
+        }
+
+        // ========== LOAD MORE ==========
+        loadMoreBtn.addEventListener('click', function() {
+            currentPage++;
+            renderGallery();
+        });
+
+        // ========== NAVIGATION CLICK ==========
+        for (let i = 0; i < navLinks.length; i++) {
+            navLinks[i].addEventListener('click', function(e) {
+                e.preventDefault();
+                const navName = this.getAttribute('data-nav');
+                switchNavigation(navName);
+            });
+        }
+        
+        homeLogo.addEventListener('click', function() {
+            switchNavigation('gallery');
+        });
+
+        // ========== LIGHTBOX EVENTS ==========
+        closeLightbox.addEventListener('click', closeLightboxFunc);
+        prevLightbox.addEventListener('click', prevImage);
+        nextLightbox.addEventListener('click', nextImage);
+        
+        lightbox.addEventListener('click', function(e) {
+            if (e.target === lightbox) {
+                closeLightboxFunc();
+            }
+        });
+
+        // ========== KEYBOARD NAVIGATION ==========
+        document.addEventListener('keydown', function(e) {
+            if (!lightbox.classList.contains('active')) return;
+            
+            if (e.key === 'Escape') {
+                closeLightboxFunc();
+            } else if (e.key === 'ArrowLeft') {
+                prevImage();
+            } else if (e.key === 'ArrowRight') {
+                nextImage();
+            }
+        });
+
+        // ========== HEADER SCROLL ==========
+        window.addEventListener('scroll', function() {
+            const header = document.querySelector('.header');
+            if (window.scrollY > 50) {
+                header.style.padding = '12px 40px';
+            } else {
+                header.style.padding = '20px 40px';
+            }
+        });
+
+        // ========== INITIALIZE ==========
+        updateStats();
+        renderGallery();
+    </script>
+</body>
+</html>
